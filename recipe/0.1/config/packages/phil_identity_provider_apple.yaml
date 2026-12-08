@@ -1,0 +1,16 @@
+# Sign in with Apple for phil/identity-provider-bundle, whose module "external" is on. The Services ID, the team ID and
+# the key ID come from the Apple Developer account; the key (.p8) goes in Symfony secrets:
+# php bin/console secrets:set APPLE_TEAM_KEY AuthKey_XXXXXXXXXX.p8
+phil_identity_provider_apple:
+    services_id: '%env(APPLE_SERVICES_ID)%'
+    team_id: '%env(APPLE_TEAM_ID)%'
+    key_id: '%env(APPLE_KEY_ID)%'
+    team_key: '%env(APPLE_TEAM_KEY)%'
+    # The endpoint of the notifications is registered at Apple on the primary App ID, which they are meant for:
+    # notifications:
+    #     enabled: true
+    #     audiences: ['%env(APPLE_APP_ID)%']
+    #     # Whether "consent-revoked" also unlinks the Apple ID from its account.
+    #     unlink_on_consent_revoked: false
+    #     # Whether "account-deleted" also unlinks the Apple ID from its account.
+    #     unlink_on_account_deleted: true

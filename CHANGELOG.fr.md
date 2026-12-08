@@ -1,0 +1,50 @@
+<!-- phil-dev source-sha256=fbfd1345e324ca3e1bedfac4526cd5b07a61b6cca96b84ec757bcf0edee7e184 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/identity-provider-apple-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-08
+
+### Ajouté
+
+- La connexion avec Apple comme fournisseur fédéré du module `external` de phil/identity-provider-bundle : `AppleProvider`
+  et `AppleSignIn`, le flux du code d'autorisation sur `OidcDiscovery`, `OidcClient` et `OidcIdToken` de Symfony, avec
+  un état et un *nonce* de 256 bits, la réponse par `POST` (`form_post`), et aucun jeton gardé.
+- La tentative gardée dans un pool de cache sous le SHA-256 de son état, liée au navigateur par le cookie
+  `__Host-phil_idp_apple` (`Secure`, `HttpOnly`, `SameSite=None`) dont elle garde le SHA-256, et prise une seule fois.
+- `ClientSecret` : le secret client, un JWT que l'équipe signe ES256 à chaque requête, valide cinq minutes, envoyé
+  `client_secret_post` ; `TeamKeyInterface`, `PemTeamKey`, qui lit le `.p8` dans les secrets de Symfony à chaque
+  signature, et `Es256Signature`, qui transforme une signature DER en R et S de JWS. Un `team_key` contenant
+  `PRIVATE KEY` est refusé à la compilation du conteneur ; `team_key_service` nomme une clé gardée dans un KMS ou un HSM.
+- `AppleKeys` et `AppleTokenVerifier` : les clés d'Apple lues à `https://appleid.apple.com/auth/keys`, gardées une heure
+  dans un pool PSR-6, relues au plus une fois par minute pour une clé inconnue, servies jusqu'à un jour tant qu'Apple ne
+  peut être lu, avec un avertissement au journal, puis refusées, la lecture retentée une minute plus tard ; jetons
+  vérifiés `RS256` seulement, un `kid` exigé, 16 Kio et 16 niveaux de JSON au plus.
+- `AppleClaims` : l'adresse lue dans le jeton d'identité seulement, vérifiée quand `email_verified` et qu'Apple en est
+  l'autorité — le relais privé, `icloud.com`, `me.com`, `mac.com` — ; le nom du champ `user` de la première réponse, lu
+  une fois le jeton vérifié, 4 Kio au plus, nettoyé et coupé à 200 caractères.
+- La réception des notifications de serveur à serveur d'Apple : `NotificationReader`, `NotificationReceiver`,
+  `ReplayGuard`, `LinkedSessions` et `NotificationController` (`200`, `400`, `503`, `404` tant que désactivé) ;
+  `consent-revoked` ferme les sessions du compte lié, la liaison retirée sur option, `account-deleted` — ou `account-delete`,
+  l'orthographe de la documentation d'Apple avant sa correction — les ferme et retire la liaison sauf configuration
+  contraire, `email-disabled` et `email-enabled` sont seulement diffusés ; `AppleNotificationReceived` ne porte que des
+  identifiants. `notifications.audiences`, l'App ID principal sur lequel le point d'entrée est inscrit, est exigé quand
+  le récepteur est activé ; `event_time` est lu en secondes, ou en millisecondes au-delà de l'an 5138, Apple ayant
+  envoyé les deux. Le corps est lu par `RequestBody::read()` de
+  phil/safe-http : un `Content-Length` au-delà de 20 Kio est refusé avant qu'un octet soit lu, et le flux est lu jusqu'à
+  un octet au-delà de 20 Kio et pas plus loin.
+- `SafeHttpTransport`, `SafeHttpResponse` et `ReadChunk` : le contrat du client HTTP de Symfony sur phil/safe-http.
+- La configuration `phil_identity_provider_apple`, la route des notifications, la recette Flex, la cible de fuzz
+  `apple-claims` et la documentation dans `doc/`.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Sécurité
+
+- Requiert `web-token/jwt-library` 4.2.10 ou plus récente en 4.2, ou 4.3.1 ou plus récente, qui corrigent trois avis :
+  ECDH-SS ne lit plus une clé privée RSA d'un jeu de clés comme un scalaire de courbe elliptique, PS256, PS384, PS512,
+  RSA-OAEP et RSA1_5 ne coûtent plus des secondes sans GMP, et les en-têtes partagés d'un JWE JSON ne sont plus traités
+  à nouveau pour chaque destinataire ; les versions antérieures, et la 4.3.0, ne sont plus acceptées.
