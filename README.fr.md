@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=466975b05a3c73e0fe139e1d58ccc739b34b35fd314f9cda621af7bb351f8874 -->
+<!-- phil-dev source-sha256=318174be32dff2945e7858121f1a68060e311690e1fc84b4f3835b1325d3ea81 -->
 # PHIL Identity Provider Apple Bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/identity-provider-apple-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/identity-provider-apple-bundle)
@@ -85,9 +85,12 @@ connecte une personne.
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-mbstring`, `ext-openssl` et `ext-sodium`, Symfony 8.2, phil/identity-provider-bundle
+PHP 8.5 ou plus récent avec `ext-mbstring`, `ext-openssl` et `ext-sodium`, Symfony 8.2.2, phil/identity-provider-bundle
 avec son module `external`, un pool de cache et un magasin de verrous partagés par les serveurs, et
 `web-token/jwt-library`, qui vérifie les signatures d'Apple.
+
+Le bundle exige aussi `phil/ddd-bundle` 0.5, le vocabulaire commun des bundles qui ont une couche Domain, qui amène
+`phil/ddd`.
 
 ## Contribuer
 
