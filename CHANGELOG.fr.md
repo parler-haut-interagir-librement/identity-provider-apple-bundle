@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9012506bda80426106b8e2b479504863789e810a54ef4b7405543a1fe90a8b9 -->
+<!-- phil-dev source-sha256=cd68915fdef7a77cc86e7f3bcf14126a92f818da60cacc7d32affc33d590344e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/identity-provider-apple-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.0-alpha - 2026-12-26
+
+### Modifié
+
+- **Rupture.** `AppleRedirect` porte le `state` de la connexion, et `AppleProvider::start()` rend un `ExternalStart`,
+  comme `phil/identity-provider-bundle` 0.9 le demande.
+- Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.
+
+### Sécurité
+
+- Refuse `spomky-labs/pki-framework` avant la 1.6.5, que `web-token/jwt-library` installe : les versions antérieures
+  ont des avis de sécurité, le dernier `GHSA-p4fv-3wh4-fgcj` du 2026-12-23, par lequel une chaîne de certificats coûte
+  des secondes de processeur.
+- Exige `phil/identity-provider-bundle` 0.9.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.1.4-alpha - 2026-12-22
 

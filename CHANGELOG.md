@@ -6,6 +6,21 @@ All notable changes to `phil/identity-provider-apple-bundle` will be documented 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.0-alpha - 2026-12-26
+
+### Changed
+
+- **Break.** `AppleRedirect` carries the state of the sign-in, and `AppleProvider::start()` returns an
+  `ExternalStart`, as `phil/identity-provider-bundle` 0.9 asks.
+- Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.
+
+### Security
+
+- Refuses `spomky-labs/pki-framework` before 1.6.5, which `web-token/jwt-library` installs: the earlier versions have
+  advisories, the last one `GHSA-p4fv-3wh4-fgcj` of 2026-12-23, by which a chain of certificates costs seconds of CPU.
+- Requires `phil/identity-provider-bundle` 0.9.0-alpha, its latest security release; earlier versions are no longer
+  accepted.
+
 ## 0.1.4-alpha - 2026-12-22
 
 ### Security
